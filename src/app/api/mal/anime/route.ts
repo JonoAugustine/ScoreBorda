@@ -31,6 +31,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(animeList)
   } catch (e) {
     console.error(e)
-    return NextResponse.json("Failed to fetch user anime list")
+    return NextResponse.json({ error: "Failed to fetch user anime list" }, { status: 500 })
   }
 }
