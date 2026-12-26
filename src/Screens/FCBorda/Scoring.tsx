@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import {
   BordaIterable,
   Candidate,
@@ -16,6 +16,12 @@ type ScoringProps = {
   dispatch: React.Dispatch<FCBordaAction<CandidateAction | StageAction>>
 }
 
+/** Shuffles the candidates and takes the first pair, so no pair is skipped. */
+function startRound(candidates: Candidate[]) {
+  const iterable = new BordaIterable<Candidate>(candidates, true)
+  return { iterable, pair: iterable.step() }
+}
+
 // TODO option to have features in random order.
 // e.g. F1 -> F2 -> F1 -> F4 -> F5 -> F1
 export default function Scoring({
@@ -24,18 +30,13 @@ export default function Scoring({
   dispatch,
 }: ScoringProps) {
   const [featureIndex, setFeatureIndex] = useState(0)
-  const [iterable, setIterable] = useState<BordaIterable<Candidate>>(
-    new BordaIterable<Candidate>(candidates, true)
-  )
-  const [left, setLeft] = useState<Candidate>(iterable.currentPair[0])
-  const [right, setRight] = useState<Candidate>(iterable.currentPair[1])
+  const [{ iterable, pair }, setRound] = useState(() => startRound(candidates))
+  const [left, right] = pair
 
   const nextPair = () => {
     if (iterable.hasNext) {
       // next candidate pair
-      const [_left, _right] = iterable.step()
-      setLeft(_left)
-      setRight(_right)
+      setRound({ iterable, pair: iterable.step() })
     } else if (featureIndex >= features.length - 1) {
       // if all candidates have scored all features,
       // move to the next stage
@@ -44,22 +45,9 @@ export default function Scoring({
       // once all candidates have scored the current feature,
       // move to the next feature
       setFeatureIndex(featureIndex + 1)
-      setIterable(new BordaIterable<Candidate>(candidates, true))
+      setRound(startRound(candidates))
     }
-    console.debug(
-      "total steps",
-      iterable.totalSteps,
-      "remaining steps",
-      iterable.stepsRemaining
-    )
   }
-
-  /** When the new iterable is set, update l & r */
-  useEffect(() => {
-    const [_left, _right] = iterable.step()
-    setLeft(_left)
-    setRight(_right)
-  }, [iterable, setLeft, setRight])
 
   const featureScoreUp = (name: string, value: number) =>
     dispatch({

@@ -23,10 +23,10 @@ export class BordaIterable<T> {
   currentPair: [T, T]
 
   constructor(items: T[], shuffle: boolean = false) {
-    this.items = items
+    // Shuffle a copy: the caller's array is usually reducer state.
+    this.items = shuffle ? shuffleArray([...items]) : items
     this.leftIndex = 0
     this.rightIndex = 1
-    if (shuffle) shuffleArray(items)
 
     // Calculate the total number of comparison steps
     this.totalSteps = this.calculateTotalSteps(items.length)

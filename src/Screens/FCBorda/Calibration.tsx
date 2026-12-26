@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import {
   FCBordaAction,
   BordaIterable,
@@ -12,33 +12,22 @@ type FeatureCalibrationProps = {
   dispatch: React.Dispatch<FCBordaAction<FeatureAction | StageAction>>
 }
 
+/** Shuffles the features and takes the first pair, so no pair shows twice. */
+function startRound(features: Feature[]) {
+  const iterable = new BordaIterable<Feature>(features, true)
+  return { iterable, pair: iterable.step() }
+}
+
 export default function Calibration({
   features,
   dispatch,
 }: FeatureCalibrationProps) {
-  const [iterable, setIterable] = useState<BordaIterable<Feature>>(
-    new BordaIterable<Feature>(features, true)
-  )
-  const [left, setLeft] = useState<Feature>(iterable.currentPair[0])
-  const [right, setRight] = useState<Feature>(iterable.currentPair[1])
-
-  useEffect(() => {
-    dispatch({ type: "FEATURE_WEIGHT_CLEAR_ALL" })
-    setLeft(iterable.currentPair[0])
-    setRight(iterable.currentPair[1])
-  }, [iterable, dispatch])
+  const [{ iterable, pair }, setRound] = useState(() => startRound(features))
+  const [left, right] = pair
 
   const nextPair = () => {
     if (iterable.hasNext) {
-      const [_left, _right] = iterable.step()
-      setLeft(_left)
-      setRight(_right)
-      console.debug(
-        "total steps",
-        iterable.totalSteps,
-        "remaining steps",
-        iterable.stepsRemaining
-      )
+      setRound({ iterable, pair: iterable.step() })
     } else {
       dispatch({ type: "STAGE_NEXT" })
     }
@@ -61,7 +50,8 @@ export default function Calibration({
   }
 
   const restart = () => {
-    setIterable(new BordaIterable<Feature>(features, true))
+    dispatch({ type: "FEATURE_WEIGHT_CLEAR_ALL" })
+    setRound(startRound(features))
   }
 
   const backToSetup = () => {
