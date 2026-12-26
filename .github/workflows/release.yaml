@@ -36,6 +36,8 @@ jobs:
       # semantic-release never ran. Gate on production advisories instead.
       - name: Audit production dependencies
         run: pnpm audit --prod --audit-level high
+      - name: Test
+        run: pnpm test
       # Never tag a release that does not compile. Lint and format are deliberately not
       # gated here yet: both fail on master today (see issues #17 and #18).
       - name: Build
