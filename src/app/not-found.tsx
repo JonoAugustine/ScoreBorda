@@ -1,15 +1,22 @@
+import { Split } from "@/components"
 import Link from "next/link"
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col items-center justify-center h-screen bg-gray-100">
-      <h1 className="text-4xl font-bold text-red-600">404 - Not Found</h1>
-      <p className="mt-4 text-lg text-gray-700">
-        The page you are looking for does not exist.
-      </p>
-      <Link href="/" className="mt-6 text-blue-500 hover:underline">
-        Go back to the homepage
-      </Link>
-    </div>
+    <main className="landing">
+      <header className="landing-intro not-found-intro">
+        <p className="eyebrow">404</p>
+        <h1>This page doesn{"'"}t exist</h1>
+        <p>One last choice, then</p>
+      </header>
+      <Split>
+        <Link href="/">
+          <span className="split-name">Home</span>
+        </Link>
+        <Link href="/borda">
+          <span className="split-name">Classic Borda</span>
+        </Link>
+      </Split>
+    </main>
   )
 }

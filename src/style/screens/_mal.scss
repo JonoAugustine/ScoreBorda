@@ -1,0 +1,184 @@
+@use "../tokens" as *;
+
+.sign-in {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 480px;
+    padding: 40px;
+    border-radius: 16px;
+    background: $panel;
+    box-shadow: 0 0 0 1px $line;
+  }
+
+  h1 {
+    @include serif(48px, 1.02);
+  }
+
+  p:not(.eyebrow) {
+    color: $text-soft;
+  }
+
+  .button {
+    min-height: 48px;
+    font-size: 15px;
+  }
+
+  a:last-child {
+    font-size: 14px;
+    text-align: center;
+  }
+
+  @include phone {
+    padding: 24px 20px;
+
+    section {
+      width: 100%;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    h1 {
+      font-size: 40px;
+    }
+  }
+}
+
+.mal-setup {
+  padding: 32px;
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    margin-top: 8px;
+    @include serif(48px);
+  }
+
+  > p {
+    color: $text-soft;
+  }
+
+  @include phone {
+    padding: 24px 20px;
+
+    header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin-top: 4px;
+      font-size: 36px;
+    }
+  }
+}
+
+.mal-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+
+  @include phone {
+    gap: 8px;
+  }
+}
+
+.mal-count {
+  // Holds its width so the filters stay put as the count changes.
+  min-width: 72px;
+  padding-bottom: 12px;
+  color: $text-muted;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.filter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: $text-muted;
+  font-size: 13px;
+
+  @include phone {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.filter-select {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  select {
+    min-width: 160px;
+    padding-right: 36px;
+    appearance: none;
+    font-size: 14px;
+
+    @include phone {
+      min-width: 0;
+      font-size: 16px;
+    }
+  }
+
+  svg {
+    position: absolute;
+    right: 12px;
+    pointer-events: none;
+  }
+}
+
+.anime-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 16px;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    color: $text-soft;
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  @include phone {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    li {
+      font-size: 12px;
+    }
+  }
+}
+
+.anime-cover {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: $panel;
+  box-shadow: 0 0 0 1px $line;
+
+  img {
+    object-fit: cover;
+  }
+}

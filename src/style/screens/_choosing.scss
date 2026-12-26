@@ -1,0 +1,156 @@
+@use "../tokens" as *;
+
+.choosing {
+  display: grid;
+  grid-template:
+    "mark status actions" auto
+    "progress progress progress" auto
+    "question question question" auto
+    "pair pair pair" minmax(260px, 1fr) / minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  min-height: 100dvh;
+
+  @include phone {
+    grid-template:
+      "mark status" $nav-height
+      "progress progress" auto
+      "question question" auto
+      "pair pair" minmax(260px, 1fr)
+      "actions actions" auto / auto minmax(0, 1fr);
+  }
+
+  .wordmark {
+    grid-area: mark;
+    justify-self: start;
+    margin-left: 32px;
+
+    @include phone {
+      margin-left: 20px;
+    }
+  }
+
+  .split {
+    grid-area: pair;
+    align-self: stretch;
+
+    @include phone {
+      border-bottom: 1px solid $line;
+    }
+  }
+}
+
+.choosing-status {
+  grid-area: status;
+  color: $text-muted;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+
+  @include phone {
+    justify-self: end;
+    margin-right: 20px;
+  }
+}
+
+.choosing-actions {
+  grid-area: actions;
+  justify-self: end;
+  display: flex;
+  gap: 8px;
+  padding: 16px 32px 16px 24px;
+
+  .button {
+    min-height: 36px;
+    font-size: 13px;
+  }
+
+  @include phone {
+    justify-self: stretch;
+    flex-direction: row-reverse;
+    padding: 12px 20px 24px;
+
+    .button {
+      flex: 1;
+      min-height: 44px;
+      font-size: 14px;
+    }
+  }
+}
+
+.choosing-progress {
+  grid-area: progress;
+  height: 2px;
+  background: $track;
+
+  div {
+    height: 100%;
+    background: $text;
+    transition: width 0.2s ease;
+  }
+}
+
+.choosing-question {
+  grid-area: question;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 40px 32px 32px;
+  text-align: center;
+
+  h1 {
+    @include serif(48px);
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    color: $text-muted;
+    font-size: 14px;
+  }
+
+  @include phone {
+    gap: 4px;
+    padding: 24px 20px;
+
+    h1 {
+      font-size: 32px;
+      line-height: 1.1;
+    }
+
+    p {
+      font-size: 13px;
+    }
+  }
+}
+
+// Style both halves together, never one alone: any difference leans the choice.
+.calibration-buttons > button {
+  gap: 24px;
+  padding: 40px;
+  color: #ffffff;
+  @include serif(clamp(40px, 5vw, 64px), 1);
+
+  kbd {
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: $track;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+    color: $text-soft;
+    font: 500 13px/1.3 $sans;
+  }
+
+  @include phone {
+    padding: 24px;
+    font-size: 44px;
+    line-height: 1.05;
+
+    kbd {
+      display: none;
+    }
+  }
+}
+
+@include phone {
+  .calibration-buttons[data-layout="side"] > button {
+    padding: 16px;
+    font-size: 30px;
+  }
+}

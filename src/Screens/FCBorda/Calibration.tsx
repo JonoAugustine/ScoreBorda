@@ -1,52 +1,35 @@
+"use client"
+
 import { useState } from "react"
 import {
   FCBordaAction,
-  BordaIterable,
   Feature,
   FeatureAction,
+  nextPair,
   StageAction,
+  startRound,
 } from "../../state/fcborda"
+import Choosing from "./Choosing"
 
 type FeatureCalibrationProps = {
   features: Feature[]
   dispatch: React.Dispatch<FCBordaAction<FeatureAction | StageAction>>
 }
 
-/** Shuffles the features and takes the first pair, so no pair shows twice. */
-function startRound(features: Feature[]) {
-  const iterable = new BordaIterable<Feature>(features, true)
-  return { iterable, pair: iterable.step() }
-}
-
 export default function Calibration({
   features,
   dispatch,
 }: FeatureCalibrationProps) {
-  const [{ iterable, pair }, setRound] = useState(() => startRound(features))
-  const [left, right] = pair
+  const [round, setRound] = useState(() => startRound(features))
+  const { iterable, pair, layout, number, total } = round
 
-  const nextPair = () => {
-    if (iterable.hasNext) {
-      setRound({ iterable, pair: iterable.step() })
-    } else {
-      dispatch({ type: "STAGE_NEXT" })
-    }
-  }
-
-  const featureWeightUp = (name: string, value: number) =>
+  const pick = (index: 0 | 1) => {
     dispatch({
       type: "FEATURE_WEIGHT_UP",
-      payload: { name, value },
+      payload: { name: pair[index].name, value: 1 },
     })
-
-  const addToLeft = () => {
-    featureWeightUp(left.name, 1)
-    nextPair()
-  }
-
-  const addToRight = () => {
-    featureWeightUp(right.name, 1)
-    nextPair()
+    if (iterable.hasNext) setRound(nextPair(iterable))
+    else dispatch({ type: "STAGE_NEXT" })
   }
 
   const restart = () => {
@@ -54,38 +37,22 @@ export default function Calibration({
     setRound(startRound(features))
   }
 
-  const backToSetup = () => {
-    dispatch({ type: "FEATURE_WEIGHT_CLEAR_ALL" })
-    dispatch({ type: "STAGE_BACK" })
-  }
-
   return (
-    <div className="screen calibration">
-      <header>
-        <h2>Feature Calibration</h2>
-        <p>Click which feature is more important to you.</p>
-        <p className="underline">Go with your first instinct.</p>
-      </header>
-      <section className="calibration-buttons">
-        <button onClick={addToLeft}>{left.name}</button>
-        <button onClick={addToRight}>{right.name}</button>
-      </section>
-      <div className="progress-buttons">
-        <button
-          onClick={backToSetup}
-          style={{ alignSelf: "flex-start" }}
-          className="warn"
-        >
-          Back to Setup
-        </button>
-        <button
-          onClick={restart}
-          style={{ alignSelf: "flex-start" }}
-          className="invert"
-        >
-          Restart
-        </button>
-      </div>
-    </div>
+    <Choosing
+      status={
+        <>
+          Calibrate · <span className="hide-phone">Pair </span>
+          {number} of {total}
+        </>
+      }
+      // Calibration fills the first half of the bar and scoring the second.
+      progress={number / total / 2}
+      question="Which matters more to you?"
+      names={[pair[0].name, pair[1].name]}
+      layout={layout}
+      onPick={pick}
+      onRestart={restart}
+      onBack={() => dispatch({ type: "STAGE_FIRST_WITHOUT_RESET" })}
+    />
   )
 }

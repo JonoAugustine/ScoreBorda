@@ -27,6 +27,14 @@ export default function candidateReducer(
             : candidate
         ),
       }
+    case "CANDIDATE_SCORE_CLEAR_ALL":
+      return {
+        ...borda,
+        candidates: borda.candidates.map((candidate) => ({
+          ...candidate,
+          score: 0,
+        })),
+      }
     default:
       throw Error(`Unknown action type: ${action.type}`)
   }

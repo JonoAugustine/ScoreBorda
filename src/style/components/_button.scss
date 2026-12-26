@@ -1,73 +1,62 @@
-@use "sass:color";
-@use "../variables" as *;
-@use "../mixins" as *;
+@use "../tokens" as *;
 
-button,
-.link-button {
-  width: fit-content;
-  flex-direction: row;
-  padding: 0.5rem 1rem;
-  margin: $margin;
-  border-radius: 0.5rem;
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid $line-strong;
+  border-radius: 8px;
+  background: transparent;
+  color: $text;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
 
-  font-size: 1rem;
-  font-weight: bold;
-  letter-spacing: 0.05rem;
-  text-align: center;
+  @include hover {
+    background: $track;
+    color: $text;
+  }
 
-  background-color: $c-main;
-  color: $c-text;
-  cursor: pointer;
+  &.primary {
+    border-color: $red;
+    background: $red;
+    color: #ffffff;
 
-  transition:
-    transform 0.15s ease-in-out,
-    box-shadow 0.2s ease-in-out,
-    background-color 0.15s ease-in-out;
+    @include hover {
+      border-color: $red-hover;
+      background: $red-hover;
+    }
+  }
 
-  &[disabled] {
-    background-color: $c-disabled;
-    color: $c-text;
+  &.quiet {
+    min-height: 36px;
+    border-color: transparent;
+    color: $text-soft;
+    font-size: 13px;
+  }
+
+  &.icon {
+    flex: none;
+    width: 44px;
+    padding: 0;
+  }
+
+  &:disabled {
+    border-color: $line;
+    background: transparent;
+    color: $text-muted;
     cursor: not-allowed;
-    pointer-events: none;
   }
 
-  &.invert {
-    color: $c-main;
-    background-color: $c-text;
+  // Capitalizes whichever word comes first once phone only words are hidden.
+  .sentence {
+    display: inline-block;
 
-    &:hover {
-      background-color: color.adjust($c-text, $lightness: 3%);
+    &::first-letter {
+      text-transform: uppercase;
     }
-
-    &:active {
-      background-color: color.adjust($c-text, $lightness: -5%);
-    }
-  }
-
-  &.accent {
-    color: $c-text;
-    background: $c-accent;
-  }
-
-  &.warn {
-    color: $c-text;
-    background: black;
-  }
-
-  &:hover {
-    background-color: color.adjust($c-main, $lightness: 3%);
-    transform: translateY(-5%);
-    @include shadow;
-  }
-
-  &:active {
-    background-color: color.adjust($c-main, $lightness: -5%);
-    transform: translateY(1%);
-    box-shadow: none;
-  }
-
-  &:focus {
-    border: none;
-    outline: none;
   }
 }

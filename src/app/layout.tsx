@@ -1,11 +1,15 @@
-import { Footer, Navbar } from "@/components"
+import { Navbar } from "@/components"
 import { MalUserProvider } from "@/state/malborda"
-import { config } from "@fortawesome/fontawesome-svg-core"
-import "@fortawesome/fontawesome-svg-core/styles.css"
 import type { Metadata } from "next"
+import { Geist, Instrument_Serif } from "next/font/google"
 import "../style/index.scss"
 
-config.autoAddCss = false
+const sans = Geist({ subsets: ["latin"], variable: "--font-geist" })
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-instrument-serif",
+})
 
 export const metadata: Metadata = {
   title: "ScoreBorda",
@@ -18,12 +22,11 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
-      <body className={``}>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+      <body>
         <MalUserProvider>
           <Navbar />
           {children}
-          <Footer />
         </MalUserProvider>
       </body>
     </html>

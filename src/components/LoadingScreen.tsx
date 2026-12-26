@@ -1,18 +1,38 @@
-"use client"
+import { ReactNode } from "react"
 
-import dynamic from "next/dynamic"
-import "ldrs/react/Treadmill.css"
+type StatusScreenProps = {
+  title: string
+  detail?: string
+  children?: ReactNode
+}
 
-const Treadmill = dynamic(
-  () => import("ldrs/react").then((m) => ({ default: m.Treadmill })),
-  { ssr: false }
-)
-
-export function LoadingScreen({ text }: { text?: string }) {
+function StatusScreen({ title, detail, children }: StatusScreenProps) {
   return (
-    <div className="loading">
-      <Treadmill size="70" speed="1.25" color="white" />
-      <h2>{text ?? "Loading"}</h2>
-    </div>
+    <>
+      <h1>{title}</h1>
+      {detail && <p>{detail}</p>}
+      {children}
+    </>
+  )
+}
+
+export function LoadingScreen({
+  title = "Loading",
+  detail,
+}: Partial<StatusScreenProps>) {
+  return (
+    <main className="status-screen" role="status">
+      <span className="spinner" aria-hidden="true" />
+      <StatusScreen title={title} detail={detail} />
+    </main>
+  )
+}
+
+/** Pass the way out, such as a "Try again" link, as children. */
+export function ErrorScreen(props: StatusScreenProps) {
+  return (
+    <main className="status-screen" role="alert">
+      <StatusScreen {...props} />
+    </main>
   )
 }

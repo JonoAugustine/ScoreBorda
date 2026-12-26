@@ -17,15 +17,13 @@ export default function MalBordaPage() {
   const { user, loading } = useContext(MalUserCtx)
   const borda = useContext(MalBordaCtx)
 
-  if (loading) return <LoadingScreen text="Loading User" />
+  if (loading) return <LoadingScreen />
 
   if (!user) return redirect("/malborda/auth")
 
   return (
     <AnimeListCacheProvider>
-      <div className="page mal-borda">
-        <ScreenController borda={borda} />
-      </div>
+      <ScreenController borda={borda} />
     </AnimeListCacheProvider>
   )
 }
@@ -39,13 +37,18 @@ function ScreenController({ borda }: { borda: MalBorda }) {
       return <MalBordaSetup />
     default:
       return (
-        <div>
+        <main className="status-screen">
           <h1>Unknown state: {borda.stage}</h1>
-          <button onClick={back}>back</button>
-          <button onClick={() => dispatch({ type: "STAGE_FIRST_WITH_RESET" })}>
+          <button className="button" onClick={back}>
+            back
+          </button>
+          <button
+            className="button"
+            onClick={() => dispatch({ type: "STAGE_FIRST_WITH_RESET" })}
+          >
             Setup
           </button>
-        </div>
+        </main>
       )
   }
 }

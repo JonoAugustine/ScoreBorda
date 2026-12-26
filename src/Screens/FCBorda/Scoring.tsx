@@ -2,24 +2,20 @@
 
 import { useState } from "react"
 import {
-  BordaIterable,
   Candidate,
   CandidateAction,
   FCBordaAction,
   Feature,
+  nextPair,
   StageAction,
+  startRound,
 } from "../../state/fcborda"
+import Choosing from "./Choosing"
 
 type ScoringProps = {
   candidates: Candidate[]
   features: Feature[]
   dispatch: React.Dispatch<FCBordaAction<CandidateAction | StageAction>>
-}
-
-/** Shuffles the candidates and takes the first pair, so no pair is skipped. */
-function startRound(candidates: Candidate[]) {
-  const iterable = new BordaIterable<Candidate>(candidates, true)
-  return { iterable, pair: iterable.step() }
 }
 
 // TODO option to have features in random order.
@@ -30,63 +26,55 @@ export default function Scoring({
   dispatch,
 }: ScoringProps) {
   const [featureIndex, setFeatureIndex] = useState(0)
-  const [{ iterable, pair }, setRound] = useState(() => startRound(candidates))
-  const [left, right] = pair
+  const [round, setRound] = useState(() => startRound(candidates))
+  const { iterable, pair, layout, number, total } = round
 
-  const nextPair = () => {
+  const pick = (index: 0 | 1) => {
+    dispatch({
+      type: "CANDIDATE_FEATURE_SCORE_UP",
+      payload: { name: pair[index].name, value: 1 },
+    })
     if (iterable.hasNext) {
-      // next candidate pair
-      setRound({ iterable, pair: iterable.step() })
-    } else if (featureIndex >= features.length - 1) {
-      // if all candidates have scored all features,
-      // move to the next stage
-      dispatch({ type: "STAGE_NEXT" })
-    } else {
-      // once all candidates have scored the current feature,
-      // move to the next feature
+      setRound(nextPair(iterable))
+    } else if (featureIndex < features.length - 1) {
+      // every pair is scored for this feature, so start on the next one
       setFeatureIndex(featureIndex + 1)
       setRound(startRound(candidates))
+    } else {
+      dispatch({ type: "STAGE_NEXT" })
     }
   }
 
-  const featureScoreUp = (name: string, value: number) =>
-    dispatch({
-      type: "CANDIDATE_FEATURE_SCORE_UP",
-      payload: { name, value },
-    })
-
-  const addToLeft = () => {
-    featureScoreUp(left.name, 1)
-    nextPair()
+  const restart = () => {
+    dispatch({ type: "CANDIDATE_SCORE_CLEAR_ALL" })
+    setFeatureIndex(0)
+    setRound(startRound(candidates))
   }
 
-  const addToRight = () => {
-    featureScoreUp(right.name, 1)
-    nextPair()
-  }
+  const answered = featureIndex * total + number
 
   return (
-    <div className="screen scoring">
-      <header>
-        <h2>
-          Candidate Scoring:{" "}
-          <span className="main text-no-wrap">
-            {features[featureIndex].name}
-          </span>
-        </h2>
-        <p>
-          Click which Candidate is prefered for{" "}
-          <span className="main text-no-wrap">
-            {features[featureIndex].name}
-          </span>
-          .
-        </p>
-        <p className="underline">Go with your first instinct.</p>
-      </header>
-      <section className="calibration-buttons">
-        <button onClick={addToLeft}>{left.name}</button>
-        <button onClick={addToRight}>{right.name}</button>
-      </section>
-    </div>
+    <Choosing
+      status={
+        <>
+          Score · <span className="hide-phone">Feature </span>
+          {featureIndex + 1} of {features.length} ·{" "}
+          <span className="hide-phone">Pair </span>
+          {number} of {total}
+        </>
+      }
+      progress={0.5 + answered / (features.length * total) / 2}
+      question={
+        <>
+          Which is better for{" "}
+          <span className="highlight">{features[featureIndex].name}</span>?
+        </>
+      }
+      names={[pair[0].name, pair[1].name]}
+      layout={layout}
+      onPick={pick}
+      onRestart={restart}
+      onBack={() => dispatch({ type: "STAGE_FIRST_WITHOUT_RESET" })}
+    />
   )
 }

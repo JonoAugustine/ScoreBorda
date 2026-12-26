@@ -34,6 +34,6 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
-      # `pnpm lint` is deliberately not gated yet: master carries 12 eslint errors, all of
-      # which live in code that issues #14 and #21 are going to rewrite. Add
+      # `pnpm lint` is deliberately not gated yet: master carries 3 eslint errors, all of
+      # which are set-state-in-effect in the MAL hydration code (#31). Add
       # the step here once #17 closes.
