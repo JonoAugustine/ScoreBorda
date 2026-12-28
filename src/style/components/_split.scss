@@ -1,0 +1,102 @@
+@use "../tokens" as *;
+
+.split {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid $line;
+
+  > a,
+  > button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 48px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: $text;
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: background-color 0.15s ease;
+    // The browser's tap flash outlives the tap and would tint half the next pair.
+    -webkit-tap-highlight-color: transparent;
+
+    @include hover {
+      background: #161616;
+    }
+
+    &:active {
+      background: $panel;
+    }
+
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+  }
+
+  > :first-child {
+    border-right: 1px solid $line;
+  }
+
+  @include phone {
+    > a,
+    > button {
+      padding: 24px;
+    }
+
+    &[data-layout="stacked"] {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+
+      > :first-child {
+        border-right: 0;
+        border-bottom: 1px solid $line;
+      }
+    }
+  }
+}
+
+.split-or {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: $ground;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+  color: $text-soft;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  @include serif(20px, 1);
+
+  @include phone {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+}
+
+.split-name {
+  @include serif(56px, 1);
+
+  @include phone {
+    font-size: 40px;
+  }
+}
+
+.split-detail {
+  max-width: 320px;
+  color: $text-muted;
+  font-size: 14px;
+  line-height: 1.5;
+}

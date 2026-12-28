@@ -1,7 +1,11 @@
-@use "variables";
-@use "mixins";
-@use "components";
 @use "root";
-@use "pages";
-@use "screens";
-@use "scrollbar.scss";
+@use "components/button";
+@use "components/field";
+@use "components/navbar";
+@use "components/split";
+@use "components/status-screen";
+@use "screens/landing";
+@use "screens/setup";
+@use "screens/choosing";
+@use "screens/results";
+@use "screens/mal";

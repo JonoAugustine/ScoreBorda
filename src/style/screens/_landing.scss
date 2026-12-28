@@ -1,0 +1,81 @@
+@use "../tokens" as *;
+
+// Home and 404: a headline over two ways to go.
+.landing {
+  display: flex;
+  flex-direction: column;
+
+  .split > a {
+    min-height: 200px;
+  }
+}
+
+.landing-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 56px 32px 48px;
+  text-align: center;
+
+  p:not(.eyebrow) {
+    color: $text-soft;
+  }
+
+  @include phone {
+    padding: 32px 20px;
+  }
+}
+
+.home-intro {
+  h1 {
+    max-width: 1120px;
+    @include serif(clamp(44px, 4.7vw, 60px), 1.15);
+  }
+
+  p {
+    max-width: 600px;
+    font-size: 16px;
+  }
+
+  .troubled {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 0 12px;
+    background: $red;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+
+  @include phone {
+    align-items: flex-start;
+    text-align: left;
+
+    h1 {
+      font-size: 40px;
+    }
+
+    p {
+      font-size: 15px;
+    }
+
+    .troubled {
+      margin-top: 4px;
+      padding: 0 8px;
+    }
+  }
+}
+
+.not-found-intro {
+  h1 {
+    @include serif(72px, 1);
+  }
+
+  @include phone {
+    padding-bottom: 24px;
+
+    h1 {
+      font-size: 44px;
+    }
+  }
+}

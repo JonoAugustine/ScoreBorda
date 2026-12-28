@@ -25,11 +25,9 @@ export default function stageReducer(
         stage: FCBordaStage.SETUP,
       }
     case "STAGE_FIRST_WITHOUT_RESET":
-      const _id = nanoid()
       return {
         ...borda,
-        _id,
-        name: `Borda ${_id}`,
+        _id: nanoid(),
         features: borda.features.map((f) => ({ ...f, weight: 0 })),
         candidates: borda.candidates.map((c) => ({
           ...c,

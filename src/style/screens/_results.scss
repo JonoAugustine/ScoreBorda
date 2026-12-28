@@ -1,0 +1,240 @@
+@use "../tokens" as *;
+
+.results {
+  display: grid;
+  // The outer rows center the left column against the taller right one.
+  grid-template:
+    ". distance" 1fr
+    "pick distance" auto
+    "actions distance" auto
+    ". distance" 1fr / minmax(0, 1.1fr) minmax(0, 1fr);
+  column-gap: 64px;
+  padding: 48px 32px 32px;
+
+  @include phone {
+    grid-template:
+      "pick" auto
+      "distance" 1fr
+      "actions" auto / minmax(0, 1fr);
+    gap: 24px;
+    padding: 32px 20px 24px;
+  }
+}
+
+.results-pick {
+  grid-area: pick;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  h1 {
+    @include serif(clamp(56px, 6.9vw, 88px), 0.95);
+    overflow-wrap: anywhere;
+  }
+
+  > p:last-child {
+    color: $text-soft;
+    font-size: 16px;
+  }
+
+  @include phone {
+    gap: 12px;
+
+    h1 {
+      font-size: 52px;
+    }
+
+    > p:last-child {
+      font-size: 15px;
+    }
+  }
+}
+
+.results-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 32px;
+
+  @include phone {
+    margin-top: 0;
+
+    .button {
+      flex: 1;
+    }
+
+    .primary {
+      flex-basis: 100%;
+      min-height: 48px;
+      font-size: 15px;
+    }
+  }
+}
+
+.results-distance {
+  grid-area: distance;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+
+  h2 {
+    color: $text-soft;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  > p {
+    color: $text-muted;
+    font-size: 13px;
+  }
+
+  // First to last spans --track, split by how far apart scores are. Close names
+  // keep --gap-min so their labels never overlap, and the list grows instead.
+  ol {
+    --track: 280px;
+    --gap-min: 64px;
+    margin-left: 8px;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    padding-left: 20px;
+
+    // The dot, centered on the name.
+    &::before {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: -5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: $ground;
+      box-shadow: 0 0 0 1px #8a8a8a;
+    }
+
+    &[data-first="true"]::before {
+      background: $red;
+      box-shadow: 0 0 0 1px $red;
+    }
+  }
+
+  li:not(:last-child) {
+    height: max(var(--gap-min), calc(var(--gap) * var(--track)));
+  }
+
+  @include phone {
+    ol {
+      --track: 170px;
+      --gap-min: 49px;
+    }
+  }
+}
+
+.results-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.results-rank {
+  color: $text-muted;
+  font-size: 13px;
+}
+
+.results-name {
+  // Room for descenders, which overflow would clip.
+  padding-bottom: 4px;
+  overflow: hidden;
+  color: $text-soft;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  @include serif(26px, 28px);
+
+  [data-first="true"] & {
+    color: $text;
+  }
+
+  @include phone {
+    font-size: 24px;
+  }
+}
+
+.results-share {
+  color: $text-soft;
+  font-size: 14px;
+
+  [data-first="true"] & {
+    color: $text;
+  }
+
+  @include phone {
+    margin-left: auto;
+    font-size: 15px;
+  }
+}
+
+.results-gap {
+  position: absolute;
+  top: 24px;
+  bottom: 0;
+  left: 44px;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: $text-muted;
+  font-size: 13px;
+  line-height: 1;
+
+  // The line between two dots: solid for a clear lead, dashed for a close call.
+  &::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    left: -44px;
+    border-left: 1px dashed $text-muted;
+  }
+
+  &[data-clear="true"] {
+    color: $text;
+
+    &::before {
+      margin-left: -1px;
+      border-left: 2px solid $text;
+    }
+  }
+
+  @include phone {
+    left: 20px;
+
+    &::before {
+      left: -20px;
+    }
+
+    &::after {
+      content: "";
+      flex: 1;
+      border-top: 1px dashed $line-strong;
+    }
+
+    &[data-clear="true"]::after {
+      border-top: 1px solid rgba(255, 255, 255, 0.24);
+    }
+  }
+}
+
+.results-numbers {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: $text-muted;
+  font-size: 13px;
+}

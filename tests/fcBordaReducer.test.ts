@@ -70,6 +70,20 @@ describe("candidates", () => {
   })
 })
 
+it("clears every score and leaves features alone", () => {
+  const borda = run(
+    makeBorda(),
+    { type: "FEATURE_WEIGHT_UP", payload: { name: "Price", value: 3 } },
+    {
+      type: "CANDIDATE_FEATURE_SCORE_UP",
+      payload: { name: "Condo", value: 1 },
+    },
+    { type: "CANDIDATE_SCORE_CLEAR_ALL" }
+  )
+  expect(borda.candidates.map((c) => c.score)).toEqual([0, 0, 0])
+  expect(borda.features.map((f) => f.weight)).toEqual([3, 0, 0])
+})
+
 describe("stages", () => {
   it("runs setup, calibration, scoring, complete, and steps back", () => {
     let borda = makeBorda()
@@ -110,6 +124,7 @@ describe("stages", () => {
     const borda = run(finished(), { type: "STAGE_FIRST_WITHOUT_RESET" })
     expect(borda.stage).toBe(FCBordaStage.SETUP)
     expect(borda._id).not.toBe("test-borda")
+    expect(borda.name).toBe("Place to live")
     expect(borda.features).toEqual(makeBorda().features)
     expect(borda.candidates).toMatchObject(makeBorda().candidates)
   })

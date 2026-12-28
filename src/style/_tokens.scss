@@ -1,0 +1,44 @@
+// 1A Duel: near black ground, one red, two typefaces.
+$ground: #111111;
+$panel: #1b1b1b;
+$raised: #262626;
+$track: #1f1f1f;
+
+$text: #ededed;
+$text-soft: #c4c4c4;
+$text-muted: #a8a8a8;
+
+$red: #e90000; // fills only: too dark for text on $ground
+$red-hover: #cf0000;
+$highlight: #ff5c55; // red for text
+
+$line: rgba(255, 255, 255, 0.08);
+$line-strong: rgba(255, 255, 255, 0.14);
+
+$sans: var(--font-geist), system-ui, sans-serif;
+$serif: var(--font-instrument-serif), Georgia, serif;
+
+$nav-height: 56px;
+
+@mixin phone {
+  @media (max-width: 767px) {
+    @content;
+  }
+}
+
+// Touch screens keep :hover on the last thing tapped, which would mark one
+// half of the next pair.
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+@mixin serif($size, $line-height: 1.05) {
+  font-family: $serif;
+  font-weight: 400;
+  font-size: $size;
+  line-height: $line-height;
+}

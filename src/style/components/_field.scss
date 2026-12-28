@@ -1,0 +1,64 @@
+@use "../tokens" as *;
+
+.field {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid $line-strong;
+  border-radius: 8px;
+  background: $ground;
+  color: $text;
+
+  &::placeholder {
+    color: $text-muted;
+    opacity: 1;
+  }
+
+  // iOS zooms the page when a focused field is under 16px.
+  @include phone {
+    font-size: 16px;
+  }
+}
+
+.tag-input {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  form {
+    display: flex;
+    gap: 8px;
+  }
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 4px 8px 4px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: $raised;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+
+  svg {
+    flex: none;
+    color: $text-muted;
+  }
+
+  @include hover {
+    background: #303030;
+  }
+}

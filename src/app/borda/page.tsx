@@ -8,22 +8,13 @@ import {
   FCBordaDispatchCtx,
   FCBordaStage,
 } from "@/state/fcborda"
-import { Dispatch, useContext, useEffect } from "react"
+import { Dispatch, useContext } from "react"
 
 export default function BordaPage() {
   const borda = useContext(FCBordaCtx)!
   const dispatch: Dispatch<FCBordaAction> = useContext(FCBordaDispatchCtx)!
 
-  useEffect(() => console.log(borda), [borda])
-
-  return (
-    <div className="page borda">
-      <header className="borda-header">
-        <h2>{borda.name}</h2>
-      </header>
-      {ScreenController(borda, dispatch)}
-    </div>
-  )
+  return ScreenController(borda, dispatch)
 }
 
 /** Renders the appropriate borda screen based on the state. */
@@ -49,6 +40,7 @@ function ScreenController(
     case FCBordaStage.SETUP:
       return (
         <EntitySetup
+          name={borda.name}
           features={borda.features}
           candidates={borda.candidates}
           dispatch={dispatch}
@@ -56,13 +48,18 @@ function ScreenController(
       )
     default:
       return (
-        <div>
+        <main className="status-screen">
           <h1>Unknown state: {borda.stage}</h1>
-          <button onClick={back}>back</button>
-          <button onClick={() => dispatch({ type: "STAGE_FIRST_WITH_RESET" })}>
+          <button className="button" onClick={back}>
+            back
+          </button>
+          <button
+            className="button"
+            onClick={() => dispatch({ type: "STAGE_FIRST_WITH_RESET" })}
+          >
             Feature & Candidate Setup
           </button>
-        </div>
+        </main>
       )
   }
 }

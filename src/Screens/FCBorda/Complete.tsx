@@ -1,71 +1,106 @@
-import { FCBorda, FCBordaAction, StageAction } from "../../state/fcborda"
+"use client"
+
+import { CSSProperties, useState } from "react"
+import {
+  choiceCount,
+  FCBorda,
+  FCBordaAction,
+  rankResults,
+  StageAction,
+} from "../../state/fcborda"
 
 type CompleteProps = {
   borda: FCBorda
   dispatch: React.Dispatch<FCBordaAction<StageAction>>
 }
 
-// TODO turn start over into a modal
 export default function Complete({ borda, dispatch }: CompleteProps) {
+  const [showNumbers, setShowNumbers] = useState(false)
+  const results = rankResults(borda.candidates)
+  const isTied = results.filter((r) => r.rank === 1).length > 1
+
   return (
-    <div className="screen complete">
-      <header>
-        <h2>
-          <span className="main">Borda</span> Complete!
-        </h2>
-        <p className="hide-mobile">
-          The <span className="main italic">Features</span> have been
-          calibrated.{" "}
+    <main className="results">
+      <header className="results-pick">
+        <p className="eyebrow">
+          <span className="hide-phone">Step 4 of 4 · Results</span>
+          <span className="only-phone">Results · {borda.name}</span>
         </p>
-        <p className="hide-mobile">
-          The <span className="main italic">Candidates</span> have been
-          scored.{" "}
+        <h1>{results[0].name}</h1>
+        <p>
+          {isTied ? "Tied for your top pick" : "Your top pick"}
+          <span className="hide-phone"> for {borda.name}</span>, from{" "}
+          {choiceCount(borda.features.length, borda.candidates.length)} choices
         </p>
       </header>
-      <section className="results">
-        <h3>
-          The <span className="main">Results</span>
-        </h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Candidate</th>
-              <th>Score</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[...borda.candidates]
-              .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
-              .map((c) => (
-                <tr key={c.name}>
-                  <td>{c.name}</td>
-                  <td>{c.score}</td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
+
+      <section className="results-distance">
+        <h2>How far apart they finished</h2>
+        <ol>
+          {results.map(({ name, rank, share, gap }) => (
+            <li
+              key={name}
+              data-first={rank === 1}
+              style={{ "--gap": gap?.size } as CSSProperties}
+            >
+              <div className="results-row">
+                <span className="results-rank">{rank}</span>
+                <span className="results-name" title={name}>
+                  {name}
+                </span>
+                {showNumbers && <span className="results-share">{share}%</span>}
+              </div>
+              {gap && (
+                <div className="results-gap" data-clear={gap.isClear}>
+                  {gap.isClear ? "Clear lead" : "Close call"}
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+        <p className="hide-phone">
+          The further apart two names sit, the clearer your preference was
+        </p>
+        <div className="results-numbers">
+          <button
+            type="button"
+            className="button"
+            onClick={() => setShowNumbers(!showNumbers)}
+          >
+            {showNumbers ? "Hide the numbers" : "See exactly how they did"}
+          </button>
+          {showNumbers && <span>Share of all points</span>}
+        </div>
       </section>
-      <div className="buttons">
+
+      <div className="results-actions">
         <button
-          onClick={() => {
-            /* TODO borda save */
-          }}
-        >
-          Save Results
-        </button>
-        <button
-          className="invert"
-          onClick={() => dispatch({ type: "STAGE_FIRST_WITHOUT_RESET" })}
-        >
-          Start Over With the Same Settings
-        </button>
-        <button
-          className="accent"
+          type="button"
+          className="button primary"
           onClick={() => dispatch({ type: "STAGE_FIRST_WITH_RESET" })}
         >
-          Start Over With New Settings
+          Start over with new settings
+        </button>
+        <button
+          type="button"
+          className="button"
+          onClick={() => dispatch({ type: "STAGE_FIRST_WITHOUT_RESET" })}
+        >
+          <span className="sentence">
+            <span className="hide-phone">Start over with the </span>same
+            settings
+          </span>
+        </button>
+        {/* TODO borda save */}
+        <button
+          type="button"
+          className="button"
+          disabled
+          title="Saving isn't available yet"
+        >
+          Save results
         </button>
       </div>
-    </div>
+    </main>
   )
 }

@@ -1,0 +1,164 @@
+@use "../tokens" as *;
+
+.setup {
+  display: grid;
+  grid-template:
+    "title go" auto
+    "sections sections" 1fr / minmax(0, 1fr) auto;
+  gap: 24px;
+  padding: 32px;
+
+  @include phone {
+    grid-template:
+      "title" auto
+      "tabs" auto
+      "sections" 1fr
+      "go" auto / minmax(0, 1fr);
+    gap: 20px;
+    padding: 24px 20px 0;
+  }
+}
+
+.setup-title {
+  grid-area: title;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  h1 {
+    @include serif(48px);
+    overflow-wrap: anywhere;
+  }
+
+  @include phone {
+    gap: 4px;
+
+    h1 {
+      font-size: 36px;
+    }
+  }
+}
+
+.setup-go {
+  grid-area: go;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: $text-muted;
+  font-size: 13px;
+
+  @include phone {
+    position: sticky;
+    bottom: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin: 0 -20px;
+    padding: 12px 20px 24px;
+    border-top: 1px solid $line;
+    background: $ground;
+    text-align: center;
+
+    .button {
+      min-height: 48px;
+      font-size: 15px;
+    }
+
+    &[data-ready="true"] span {
+      display: none;
+    }
+  }
+}
+
+.setup-tabs {
+  grid-area: tabs;
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 10px;
+  background: $panel;
+  box-shadow: 0 0 0 1px $line;
+
+  button {
+    min-height: 44px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: $text-muted;
+    font-size: 14px;
+    font-weight: 500;
+
+    &[aria-pressed="true"] {
+      background: $raised;
+      color: $text;
+    }
+  }
+
+  @include phone {
+    display: grid;
+  }
+}
+
+.setup-sections {
+  grid-area: sections;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+
+  @include phone {
+    display: block;
+  }
+}
+
+.setup-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px;
+  border-radius: 16px;
+  background: $panel;
+  box-shadow: 0 0 0 1px $line;
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    color: $text-muted;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  h2 {
+    @include serif(40px, 1);
+    color: $text;
+  }
+
+  details {
+    color: $text-soft;
+    font-size: 14px;
+  }
+
+  summary {
+    margin-bottom: 4px;
+    color: $text;
+    cursor: pointer;
+  }
+
+  @include phone {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+
+    h2 {
+      font-size: 32px;
+    }
+
+    &[data-active="false"] {
+      display: none;
+    }
+  }
+}

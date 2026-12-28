@@ -176,6 +176,24 @@ describe("buttons that move between stages", () => {
     expect(weights()).toEqual({ Price: 0, Commute: 0, Light: 0, Space: 0 })
   })
 
+  it("restarts scoring from the first feature with clean scores", () => {
+    answerStage(FEATURES)
+    for (let i = 0; i < 4; i++) fireEvent.click(choices()[0])
+    click(/^restart$/i)
+    expect(scores()).toEqual({ Apartment: 0, Rowhouse: 0, Condo: 0 })
+    expect(answerStage(CANDIDATES)).toHaveLength(12)
+    expect(scores()).toEqual({ Apartment: 8, Rowhouse: 4, Condo: 0 })
+  })
+
+  it("goes back to setup from scoring with clean weights and scores", () => {
+    answerStage(FEATURES)
+    fireEvent.click(choices()[0])
+    click(/^back to setup$/i)
+    expect(borda.stage).toBe(FCBordaStage.SETUP)
+    expect(scores()).toEqual({ Apartment: 0, Rowhouse: 0, Condo: 0 })
+    expect(weights()).toEqual({ Price: 0, Commute: 0, Light: 0, Space: 0 })
+  })
+
   it("keeps both lists when starting over with the same settings", () => {
     answerStage(FEATURES)
     answerStage(CANDIDATES)
@@ -196,5 +214,66 @@ describe("buttons that move between stages", () => {
       features: [],
       candidates: [],
     })
+  })
+})
+
+describe("choosing", () => {
+  beforeEach(() => {
+    seedRandom(1)
+    start(makeBorda(FEATURES, CANDIDATES))
+    send({ type: "STAGE_NEXT" })
+  })
+
+  it("picks the left choice with ← and the right one with →", () => {
+    for (const [key, index] of [
+      ["ArrowLeft", 0],
+      ["ArrowRight", 1],
+    ] as const) {
+      const name = nameOf(choices()[index])
+      const before = weights()[name]
+      fireEvent.keyDown(window, { key })
+      expect(weights()[name]).toBe(before + 1)
+    }
+  })
+
+  it("ignores held keys and browser shortcuts", () => {
+    fireEvent.keyDown(window, { key: "ArrowLeft", repeat: true })
+    fireEvent.keyDown(window, { key: "ArrowLeft", altKey: true })
+    expect(Object.values(weights())).toEqual([0, 0, 0, 0])
+  })
+
+  it("keeps the two choices identical apart from name and arrow", () => {
+    const shape = (button: HTMLButtonElement) => {
+      const copy = button.cloneNode(true) as HTMLElement
+      copy.querySelectorAll("span, kbd").forEach((e) => (e.textContent = ""))
+      return copy.outerHTML
+    }
+    const compare = () => {
+      const [a, b] = choices()
+      expect(shape(a)).toBe(shape(b))
+    }
+    compare()
+    answerStage(FEATURES)
+    compare()
+  })
+
+  it("never shows weights or standings while choosing", () => {
+    // Values no counter could produce, so a leak cannot hide among the numbers.
+    for (const name of FEATURES) {
+      send({ type: "FEATURE_WEIGHT_UP", payload: { name, value: 7531 } })
+    }
+    for (const name of CANDIDATES) {
+      send({
+        type: "CANDIDATE_FEATURE_SCORE_UP",
+        payload: { name, value: 8642 },
+      })
+    }
+    const page = () => document.body.innerHTML
+    expect(page()).not.toMatch(/753\d|864\d/)
+    answerStage(FEATURES)
+    expect(borda.stage).toBe(FCBordaStage.SCORING)
+    expect(page()).not.toMatch(/753\d|864\d/)
+    fireEvent.click(choices()[0])
+    expect(page()).not.toMatch(/753\d|864\d/)
   })
 })
