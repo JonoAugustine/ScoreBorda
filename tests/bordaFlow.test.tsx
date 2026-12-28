@@ -122,16 +122,16 @@ describe.each([1, 2, 3, 4, 5])("a full borda, seed %i", (seed) => {
       )
     }
 
-    // Current behavior: every feature counts the same. Calibration weights are
-    // collected but not applied (issue #1). Fixing #1 should change this line.
-    expect(scores()).toEqual({ Apartment: 8, Rowhouse: 4, Condo: 0 })
+    // Of 6 calibration votes the features won 3, 2, 1 and 0, so their scoring
+    // votes are worth 9, 8, 7 and 6: 30 for winning one pair on every feature.
+    expect(scores()).toEqual({ Apartment: 60, Rowhouse: 30, Condo: 0 })
   })
 
   it("lets position carry no meaning: reversed taste reverses the result", () => {
     answerStage([...FEATURES].reverse())
     expect(weights()).toEqual({ Price: 0, Commute: 1, Light: 2, Space: 3 })
     answerStage([...CANDIDATES].reverse())
-    expect(scores()).toEqual({ Apartment: 0, Rowhouse: 4, Condo: 8 })
+    expect(scores()).toEqual({ Apartment: 0, Rowhouse: 30, Condo: 60 })
   })
 })
 
@@ -142,7 +142,52 @@ it("finishes the smallest borda, two of each", () => {
   expect(answerStage(["Price", "Light"])).toHaveLength(1)
   expect(answerStage(["Loft", "Condo"])).toHaveLength(2)
   expect(borda.stage).toBe(FCBordaStage.COMPLETE)
-  expect(scores()).toEqual({ Loft: 2, Condo: 0 })
+  expect(scores()).toEqual({ Loft: 3, Condo: 0 })
+})
+
+describe("calibration weights", () => {
+  const pick = (name: string) =>
+    fireEvent.click(choices().find((button) => nameOf(button) === name)!)
+
+  it("counts each vote on a feature with 30% of calibration as 130%", () => {
+    // Five features make ten calibration votes: 4, 3, 2, 1 and 0.
+    const colors = ["Blue", "Red", "Yellow", "Green", "Pink"]
+    seedRandom(1)
+    start(makeBorda(colors, ["Condo", "Loft"]))
+    send({ type: "STAGE_NEXT" })
+    answerStage(colors)
+    expect(weights()).toMatchObject({ Red: 3 })
+
+    const worth = Object.fromEntries(
+      borda.features.map(({ name }) => {
+        const before = scores().Loft
+        pick("Loft")
+        return [name, (scores().Loft - before) / 10]
+      })
+    )
+    expect(worth).toEqual({
+      Blue: 1.4,
+      Red: 1.3,
+      Yellow: 1.2,
+      Green: 1.1,
+      Pink: 1,
+    })
+  })
+
+  it.each([
+    ["Price", { Loft: 2, Condo: 1 }],
+    ["Light", { Loft: 1, Condo: 2 }],
+  ])("lets %s settle an even split when it matters more", (top, expected) => {
+    seedRandom(1)
+    start(makeBorda(["Price", "Light"], ["Condo", "Loft"]))
+    send({ type: "STAGE_NEXT" })
+    pick(top)
+    for (const { name } of borda.features) {
+      pick(name === "Price" ? "Loft" : "Condo")
+    }
+    expect(borda.stage).toBe(FCBordaStage.COMPLETE)
+    expect(scores()).toEqual(expected)
+  })
 })
 
 describe("buttons that move between stages", () => {
@@ -182,7 +227,7 @@ describe("buttons that move between stages", () => {
     click(/^restart$/i)
     expect(scores()).toEqual({ Apartment: 0, Rowhouse: 0, Condo: 0 })
     expect(answerStage(CANDIDATES)).toHaveLength(12)
-    expect(scores()).toEqual({ Apartment: 8, Rowhouse: 4, Condo: 0 })
+    expect(scores()).toEqual({ Apartment: 60, Rowhouse: 30, Condo: 0 })
   })
 
   it("goes back to setup from scoring with clean weights and scores", () => {
@@ -268,12 +313,17 @@ describe("choosing", () => {
         payload: { name, value: 8642 },
       })
     }
-    const page = () => document.body.innerHTML
-    expect(page()).not.toMatch(/753\d|864\d/)
+    const expectHidden = () => {
+      for (const n of Object.values({ ...weights(), ...scores() })) {
+        expect(n).toBeGreaterThan(7000)
+        expect(document.body.innerHTML).not.toContain(String(n))
+      }
+    }
+    expectHidden()
     answerStage(FEATURES)
     expect(borda.stage).toBe(FCBordaStage.SCORING)
-    expect(page()).not.toMatch(/753\d|864\d/)
+    expectHidden()
     fireEvent.click(choices()[0])
-    expect(page()).not.toMatch(/753\d|864\d/)
+    expectHidden()
   })
 })
