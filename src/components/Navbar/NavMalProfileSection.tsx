@@ -12,27 +12,25 @@ export function NavMalProfileSection() {
   if (loading || !user) return null
 
   return (
-    <div className="nav-mal-profile">
-      <div
-        className="nav-mal-profile-picture-container"
-        onClick={() => console.log("do something")}
-      >
-        <Image
-          fill
-          src={user.picture}
-          alt={user.name}
-          placeholder="blur"
-          blurDataURL={user.picture}
-        />
-      </div>
+    <div className="nav-profile">
+      <span className="nav-profile-picture" aria-hidden="true">
+        {user.picture ? (
+          <Image src={user.picture} alt="" width={28} height={28} />
+        ) : (
+          user.name[0]?.toUpperCase()
+        )}
+      </span>
+      <span className="nav-profile-name">{user.name}</span>
       <button
+        type="button"
+        className="button quiet"
         onClick={() => {
           malLogout()
             .then(() => dispatch({ type: "USER_DELETE" }))
             .then(deleteIdToken)
         }}
       >
-        Logout
+        Log out
       </button>
     </div>
   )

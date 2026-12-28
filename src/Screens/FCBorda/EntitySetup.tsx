@@ -1,26 +1,42 @@
-import { useState } from "react"
-import { Accordian, ScoreBordaText, TagInput } from "../../components"
-import { FCBordaAction, Candidate, Feature } from "../../state/fcborda"
+"use client"
+
+import { ReactNode, useState } from "react"
+import { TagInput } from "../../components"
+import { Candidate, FCBordaAction, Feature } from "../../state/fcborda"
+
+type View = "features" | "candidates"
 
 type EntitySetupSectionProps = {
+  id: View
   title: string
+  label: string
+  placeholder: string
   values: string[]
   add: (name: string) => void
   remove: (name: string) => void
   isActive: boolean
-  id: string
-  children: React.ReactNode
+  children: ReactNode
 }
 
 function EntitySetupSection(props: EntitySetupSectionProps) {
   return (
-    <section className="setup" id={props.id} data-active={props.isActive}>
-      <h2>{props.title}</h2>
-      <Accordian title={`What are ${props.title}?`}>
+    <section
+      id={props.id}
+      className="setup-section"
+      data-active={props.isActive}
+      aria-labelledby={`${props.id}-title`}
+    >
+      <header>
+        <h2 id={`${props.id}-title`}>{props.title}</h2>
+        <span>{props.values.length} added</span>
+      </header>
+      <details open>
+        <summary>What are {props.id}?</summary>
         <p>{props.children}</p>
-      </Accordian>
+      </details>
       <TagInput
-        name={`Add ${props.title}...`}
+        label={props.label}
+        placeholder={props.placeholder}
         values={props.values}
         add={props.add}
         remove={props.remove}
@@ -30,77 +46,90 @@ function EntitySetupSection(props: EntitySetupSectionProps) {
 }
 
 type EntitySetupProps = {
+  name: string
   features: Feature[]
   candidates: Candidate[]
   dispatch: React.Dispatch<FCBordaAction>
 }
 
 export default function EntitySetup({
+  name,
   features,
   candidates,
   dispatch,
 }: EntitySetupProps) {
-  const [view, setView] = useState<"features" | "candidates">("features")
+  // Phones show one list at a time. Wider screens show both.
+  const [view, setView] = useState<View>("features")
+  const isReady = features.length >= 2 && candidates.length >= 2
 
   return (
-    <div className="screen entity-setup">
-      <section className="setup-container">
+    <main className="setup">
+      <header className="setup-title">
+        <p className="eyebrow">Step 1 of 4 · Setup</p>
+        <h1>{name}</h1>
+      </header>
+      <div className="setup-tabs">
+        <button
+          type="button"
+          aria-pressed={view === "features"}
+          onClick={() => setView("features")}
+        >
+          Features · {features.length}
+        </button>
+        <button
+          type="button"
+          aria-pressed={view === "candidates"}
+          onClick={() => setView("candidates")}
+        >
+          Candidates · {candidates.length}
+        </button>
+      </div>
+      <div className="setup-sections">
         <EntitySetupSection
-          id="feature-setup"
+          id="features"
           title="Features"
+          label="Add feature"
+          placeholder="Add a feature, like Price"
           isActive={view === "features"}
           values={features.map((e) => e.name)}
           add={(name) =>
-            dispatch({
-              type: "FEATURE_NEW",
-              payload: { name, weight: 0 },
-            })
+            dispatch({ type: "FEATURE_NEW", payload: { name, weight: 0 } })
           }
           remove={(name) => dispatch({ type: "FEATURE_REMOVE", payload: name })}
         >
-          <span className="italic">Features</span> help <ScoreBordaText />{" "}
-          understand what{"'"}s most important to you. They can be anything from
-          colors to presidential endorsments.
+          Features help ScoreBorda understand what matters most to you. They can
+          be anything from colors to presidential endorsements.
         </EntitySetupSection>
         <EntitySetupSection
-          id="candidate-setup"
+          id="candidates"
           title="Candidates"
+          label="Add candidate"
+          placeholder="Add a candidate"
           isActive={view === "candidates"}
           values={candidates.map((e) => e.name)}
           add={(name) =>
-            dispatch({
-              type: "CANDIDATE_NEW",
-              payload: { name, score: 0 },
-            })
+            dispatch({ type: "CANDIDATE_NEW", payload: { name, score: 0 } })
           }
           remove={(name) =>
             dispatch({ type: "CANDIDATE_REMOVE", payload: name })
           }
         >
-          People, clothes, insurance plans, or quite literally anything else.{" "}
-          <ScoreBordaText /> works to aid you in understanding how you feel
-          about these <span className="italic">Candidates</span>.
+          People, clothes, insurance plans or quite literally anything else.
+          ScoreBorda helps you understand how you feel about them.
         </EntitySetupSection>
-      </section>
-      <div className="progress-buttons">
+      </div>
+      <div className="setup-go" data-ready={isReady}>
+        <span id="setup-hint">Add at least 2 of each</span>
         <button
-          className="accent"
-          id="toggle-view"
-          onClick={() =>
-            setView(view === "features" ? "candidates" : "features")
-          }
-        >
-          {view === "features" ? "Set Candidates" : "Set Features"}
-        </button>
-        <button
-          hidden={features.length < 2 || candidates.length < 2}
-          id="confirm"
-          disabled={features.length < 2 || candidates.length < 2}
+          type="button"
+          className="button primary"
+          disabled={!isReady}
+          aria-describedby="setup-hint"
           onClick={() => dispatch({ type: "STAGE_NEXT" })}
         >
-          Go To Calibration
+          Go to calibration
         </button>
       </div>
-    </div>
+    </main>
   )
 }

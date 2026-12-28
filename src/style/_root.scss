@@ -1,5 +1,4 @@
-@use "variables" as *;
-@use "mixins" as *;
+@use "tokens" as *;
 
 *,
 *::after,
@@ -7,48 +6,84 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  border: none;
 }
 
-html,
+html {
+  color-scheme: dark;
+  background: $ground;
+}
+
 body {
-  height: 100vh;
-  color: $c-text;
-  background-color: $c-bg;
-  font-family: Arial, sans-serif;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: $ground;
+  color: $text;
+  font-family: $sans;
+  font-size: 15px;
+  line-height: 1.6;
 }
 
-p {
-  font-weight: normal;
-  line-height: 120%;
+main {
+  flex: 1;
 }
 
-.main {
-  color: $c-main;
+h1,
+h2 {
+  font-weight: 400;
 }
 
-.accent {
-  color: $c-accent;
+a {
+  color: $text-soft;
+
+  @include hover {
+    color: $text;
+  }
 }
 
-.disabled {
-  color: $c-disabled;
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
 }
 
-.italic {
-  font-style: italic;
+button {
+  cursor: pointer;
 }
 
-.text-no-wrap {
-  white-space: nowrap;
+:focus-visible {
+  outline: 2px solid $text;
+  outline-offset: 2px;
 }
 
-.underline {
-  text-decoration: underline;
+.highlight {
+  color: $highlight;
 }
 
-.hide-mobile {
-  @include breakpoint(phone-lg, max) {
-    display: none !important;
+.eyebrow {
+  font-size: 13px;
+  color: $text-muted;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.hide-phone {
+  @include phone {
+    display: none;
+  }
+}
+
+.only-phone {
+  display: none;
+
+  @include phone {
+    display: revert;
   }
 }

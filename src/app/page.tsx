@@ -1,34 +1,38 @@
+import { Split } from "@/components"
 import Link from "next/link"
-import { ScoreBordaText } from "../components"
 
 export default function Home() {
   return (
-    <div className="page home">
-      <header>
+    <main className="landing">
+      <header className="landing-intro home-intro">
         <h1>
-          The <span className="highlight-ultimate">Ultimate</span> Decision
-          Making Tool for the
+          The ultimate decision making tool for the
           <br />
-          <span className="highlight-troubled">{"\nTroubled Mind"}</span>
+          <span className="troubled">troubled mind</span>
         </h1>
-        <div className="divisor">{""}</div>
-      </header>
-      <main>
-        <p>
-          <ScoreBordaText /> calibrates and scores
-          <span className="italic"> Features</span> &
-          <span className="italic"> Candidates</span> through a series of binary
-          choices, removing the overwhelming burden of comparing several choices
-          at once.
+        <p className="hide-phone">
+          ScoreBorda weighs your features and scores your candidates through a
+          series of two way choices, so you never compare everything at once
         </p>
-        <Link className="link-button" href="/borda">
-          Classic Borda
+        <p className="only-phone">
+          Weigh your features, then score your candidates through two way
+          choices
+        </p>
+      </header>
+      <Split>
+        <Link href="/borda">
+          <span className="split-name">Classic Borda</span>
+          <span className="split-detail">
+            Anything you can{"'"}t decide on: jobs, apartments, what to watch
+          </span>
         </Link>
-
-        <Link className="link-button accent" href="/malborda">
-          My Anime List Borda
+        <Link href="/malborda">
+          <span className="split-name">MAL Borda</span>
+          <span className="split-detail">
+            Rank the shows on your MyAnimeList, two at a time
+          </span>
         </Link>
-      </main>
-    </div>
+      </Split>
+    </main>
   )
 }

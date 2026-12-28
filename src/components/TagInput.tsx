@@ -1,52 +1,69 @@
 "use client"
 
-import { faPlus } from "@fortawesome/free-solid-svg-icons"
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { useRef } from "react"
-import TextInput from "./TextInput"
+import { FormEvent, useId } from "react"
+import { CloseIcon, PlusIcon } from "./Icons"
 
 type TagInputProps = {
-  name: string
+  label: string
+  placeholder: string
   values: string[]
   add: (str: string) => void
   remove: (str: string) => void
 }
 
-/**
- *
- * @param {{values: string[]}} o - props
- */
-export default function TagInput({ name, values, add, remove }: TagInputProps) {
-  const nameInput = useRef<HTMLInputElement>({} as HTMLInputElement)
+export default function TagInput({
+  label,
+  placeholder,
+  values,
+  add,
+  remove,
+}: TagInputProps) {
+  const id = useId()
 
-  const addValue = (event: React.FormEvent<HTMLFormElement>) => {
+  const addValue = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault() // Stop page refresh
-    const input = event.currentTarget[0] as HTMLInputElement
-    // Confirm value is not duplicate
-    if (!values.includes(input.value)) {
-      add(input.value)
-      input.value = "" // clear text field
-      nameInput.current.focus() // reset focus to input
-    } else {
-      // TODO toast saying duplicate
+    const input = event.currentTarget.elements[0] as HTMLInputElement
+    const value = input.value.trim()
+    if (!value) return
+    if (values.includes(value)) {
+      input.setCustomValidity(`${value} is already added`)
+      input.reportValidity()
+      return
     }
+    add(value)
+    input.value = ""
+    input.focus()
   }
 
   return (
-    <div
-      className={`tag-input ${values.length === 0 ? "empty" : ""}`}
-      data-empty={values.length === 0 ? "true" : "false"}
-    >
+    <div className="tag-input">
       <form onSubmit={addValue}>
-        <TextInput name={name} reference={nameInput} />
-        <button type="submit">
-          <FontAwesomeIcon icon={faPlus} className="fa-fw" />
+        <label htmlFor={id} className="visually-hidden">
+          {label}
+        </label>
+        <input
+          id={id}
+          className="field"
+          placeholder={placeholder}
+          autoComplete="off"
+          required
+          onInput={(e) => e.currentTarget.setCustomValidity("")}
+        />
+        <button type="submit" className="button icon" aria-label={label}>
+          <PlusIcon />
         </button>
       </form>
-      <div className="tag-container">
+      <div className="tags">
         {values.map((v) => (
-          <button key={v} onClick={() => remove(v)} className="tag">
-            {v}
+          <button
+            key={v}
+            type="button"
+            className="tag"
+            aria-label={`Remove ${v}`}
+            onClick={() => remove(v)}
+          >
+            <span>{v}</span>
+            <CloseIcon size={14} />
           </button>
         ))}
       </div>

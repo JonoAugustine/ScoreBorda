@@ -17,7 +17,7 @@ export default function MalBordaLayout({ children }: PropsWithChildren) {
   const userCtx = useContext(MalUserCtx)
   const { loading } = userCtx
 
-  if (loading) return <LoadingScreen text="Loading User" />
+  if (loading) return <LoadingScreen />
 
   return (
     <Suspense>

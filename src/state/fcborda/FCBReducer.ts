@@ -14,7 +14,6 @@ export const fcBordaReducer: BordaReducerType<FCBorda, FCBordaAction> = (
   borda: FCBorda,
   action: FCBordaAction
 ): FCBorda => {
-  console.debug("BordaReducer", action)
   switch (action.type.split("_")[0]) {
     case "FEATURE":
       return featureReducer(borda, action as FCBordaAction<FeatureAction>)

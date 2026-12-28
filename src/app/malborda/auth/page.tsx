@@ -12,7 +12,7 @@ import { MalUserCtx, MalUserDispatchCtx } from "@/state/malborda"
 import Link from "next/link"
 import { redirect, RedirectType, useSearchParams } from "next/navigation"
 import { useContext, useEffect, useState } from "react"
-import { LoadingScreen } from "@/components/LoadingScreen"
+import { ErrorScreen, LoadingScreen } from "@/components/LoadingScreen"
 
 export default function MalAuth() {
   const user = useContext(MalUserCtx)
@@ -49,12 +49,21 @@ function MalLogin() {
     setAuthUrl(url)
   }, [setAuthUrl])
 
-  return authurl ? (
-    <Link href={authurl}>
-      <button>Login to MAL</button>
-    </Link>
-  ) : (
-    <LoadingScreen text="Redirecting to MAL Login" />
+  return (
+    <main className="sign-in">
+      <section>
+        <p className="eyebrow">MAL Borda</p>
+        <h1>Sign in with MyAnimeList</h1>
+        <p>
+          ScoreBorda reads your anime list so you can rank the shows on it, two
+          at a time. It never changes your list.
+        </p>
+        <a href={authurl} className="button primary">
+          Sign in to MyAnimeList
+        </a>
+        <Link href="/borda">Use Classic Borda instead</Link>
+      </section>
+    </main>
   )
 }
 
@@ -82,20 +91,25 @@ function MalAuthCallback({
       })
   }, [code, verifier, userDispatch, setError])
 
-  return error ? (
-    <div>
-      <p>
-        Uh somethings not right...{" "}
-        <span>
-          <Link href={"/malborda/auth"}>
-            <button>try again?</button>
-          </Link>
-        </span>
-      </p>
-    </div>
-  ) : userCtx.user ? (
+  if (error) {
+    return (
+      <ErrorScreen
+        title="Sign in didn't finish"
+        detail="MyAnimeList didn't send ScoreBorda back a working sign in"
+      >
+        <Link href="/malborda/auth" className="button primary">
+          Try again
+        </Link>
+      </ErrorScreen>
+    )
+  }
+
+  return userCtx.user ? (
     redirect(window.location.origin + "/malborda")
   ) : (
-    <LoadingScreen text="Logging In" />
+    <LoadingScreen
+      title="Signing you in"
+      detail="Finishing up with MyAnimeList"
+    />
   )
 }

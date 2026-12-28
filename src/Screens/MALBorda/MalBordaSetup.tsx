@@ -1,97 +1,135 @@
 "use client"
 
-import {
-  AnimeSearchParams,
-  AnimeSearchResponse,
-  AnimeWatchStatus,
-  AnimeWatchStatusType,
-  Page,
-} from "@/mal"
-import { useContext, useEffect, useState } from "react"
-import {
-  AnimeListCacheCtx,
-  MalBordaCtx,
-  MalBordaDispatchCtx,
-  MalUserCtx,
-} from "@/state/malborda"
-import { clientGetAnimeList } from "@/mal/frontend"
+import { ChevronIcon, ErrorScreen, LoadingScreen } from "@/components"
+import { AnimeWatchStatus, AnimeWatchStatusType } from "@/mal"
+import { AnimeListCacheCtx } from "@/state/malborda"
 import Image from "next/image"
-import { parseIntOrDefault } from "@/util"
+import { useContext, useState } from "react"
+
+const ANY = "any"
+const SCORES = Array.from({ length: 10 }, (_, i) => 10 - i)
+
+/** "plan_to_watch" -> "Plan to watch" */
+const statusLabel = (status: AnimeWatchStatusType) =>
+  status[0].toUpperCase() + status.slice(1).replaceAll("_", " ")
+
+type FilterProps = {
+  id: string
+  label: string
+  options: { value: string | number; label: string | number }[]
+  onChange: (value: string) => void
+}
+
+function Filter({ id, label, options, onChange }: FilterProps) {
+  return (
+    <label htmlFor={id} className="filter">
+      {label}
+      <span className="filter-select">
+        <select
+          id={id}
+          className="field"
+          onChange={(e) => onChange(e.target.value)}
+        >
+          <option value={ANY}>Any</option>
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <ChevronIcon size={16} />
+      </span>
+    </label>
+  )
+}
 
 export function MalBordaSetup() {
-  const { cache, status } = useContext(AnimeListCacheCtx)
-  const borda = useContext(MalBordaCtx)
-  const dispatch = useContext(MalBordaDispatchCtx)
-  const [params, setParams] = useState<AnimeSearchParams | undefined>({})
-  const [score, setScore] = useState(10)
+  const { cache, status: loadStatus } = useContext(AnimeListCacheCtx)
+  const [status, setStatus] = useState<AnimeWatchStatusType | undefined>()
+  const [score, setScore] = useState<number | undefined>()
+
+  if (loadStatus === "error") {
+    return (
+      <ErrorScreen
+        title="Your list didn't load"
+        detail="MyAnimeList didn't send ScoreBorda your shows"
+      >
+        <button
+          type="button"
+          className="button primary"
+          onClick={() => window.location.reload()}
+        >
+          Try again
+        </button>
+      </ErrorScreen>
+    )
+  }
+
+  if (loadStatus !== "complete") {
+    return (
+      <LoadingScreen
+        title="Loading your list"
+        detail="Fetching the shows on your MyAnimeList"
+      />
+    )
+  }
+
+  const shows = cache
+    .filter({ status })
+    .filter((s) => score === undefined || s.list_status?.score === score)
+  const count = `${shows.length} ${shows.length === 1 ? "show" : "shows"}`
 
   return (
-    <div className="screen mal-setup">
-      <div>
-        <label htmlFor="status">
-          Anime Status:
-          <select
-            onChange={(e) => {
-              setParams({
-                ...params,
-                status:
-                  e.target.value == "none"
-                    ? undefined
-                    : (e.target.value as AnimeWatchStatusType),
-              })
-            }}
-            name="status"
+    <main className="mal-setup">
+      <header>
+        <div>
+          <p className="eyebrow">
+            MAL Borda · Setup<span className="only-phone"> · {count}</span>
+          </p>
+          <h1>Pick shows from your list</h1>
+        </div>
+        <div className="mal-filters">
+          <Filter
             id="status"
-          >
-            <option value="none">none</option>
-            {AnimeWatchStatus.map((status) => (
-              <option key={status} value={status}>
-                {status}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label htmlFor="score">
-          Anime Score:
-          <select
-            onChange={(e) => {
-              setScore(parseIntOrDefault(e.target.value, 10))
-            }}
-            name="score"
+            label="Status"
+            options={AnimeWatchStatus.map((s) => ({
+              value: s,
+              label: statusLabel(s),
+            }))}
+            onChange={(v) =>
+              setStatus(v === ANY ? undefined : (v as AnimeWatchStatusType))
+            }
+          />
+          <Filter
             id="score"
-            defaultValue={10}
-          >
-            <option value="none">none</option>
-            {new Array(10).fill(0).map((_, i) => (
-              <option key={10 - i} value={10 - i}>
-                {10 - i}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <section>
+            label="Your score"
+            options={SCORES.map((s) => ({ value: s, label: s }))}
+            onChange={(v) => setScore(v === ANY ? undefined : Number(v))}
+          />
+          <span className="mal-count hide-phone">{count}</span>
+        </div>
+      </header>
+      {shows.length === 0 ? (
+        <p>No shows match these filters</p>
+      ) : (
         <ul className="anime-grid">
-          {cache.all().map(({ node }) => (
+          {shows.map(({ node }) => (
             <li key={node.id}>
-              {node.main_picture?.medium && (
-                <div
-                  className="image-container"
-                  style={{ position: "relative" }}
-                >
+              <span className="anime-cover">
+                {node.main_picture?.medium && (
                   <Image
-                    src={node.main_picture!.medium!}
+                    src={node.main_picture.medium}
+                    alt=""
                     fill
-                    objectFit="contain"
-                    alt={node.title}
+                    sizes="(max-width: 767px) 33vw, 150px"
                   />
-                </div>
-              )}
-              <p>{node.title}</p>
+                )}
+              </span>
+              <span>{node.title}</span>
             </li>
           ))}
         </ul>
-      </section>
-    </div>
+      )}
+    </main>
   )
 }
