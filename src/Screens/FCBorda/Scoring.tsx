@@ -9,6 +9,7 @@ import {
   nextPair,
   StageAction,
   startRound,
+  voteValue,
 } from "../../state/fcborda"
 import Choosing from "./Choosing"
 
@@ -32,7 +33,10 @@ export default function Scoring({
   const pick = (index: 0 | 1) => {
     dispatch({
       type: "CANDIDATE_FEATURE_SCORE_UP",
-      payload: { name: pair[index].name, value: 1 },
+      payload: {
+        name: pair[index].name,
+        value: voteValue(features[featureIndex], features),
+      },
     })
     if (iterable.hasNext) {
       setRound(nextPair(iterable))
