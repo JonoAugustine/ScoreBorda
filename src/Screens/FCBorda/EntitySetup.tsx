@@ -89,7 +89,7 @@ export default function EntitySetup({
           id="features"
           title="Features"
           label="Add feature"
-          placeholder="Add a feature, like Price"
+          placeholder="Like Price"
           isActive={view === "features"}
           values={features.map((e) => e.name)}
           add={(name) =>
@@ -104,7 +104,7 @@ export default function EntitySetup({
           id="candidates"
           title="Candidates"
           label="Add candidate"
-          placeholder="Add a candidate"
+          placeholder="Like Apartment"
           isActive={view === "candidates"}
           values={candidates.map((e) => e.name)}
           add={(name) =>

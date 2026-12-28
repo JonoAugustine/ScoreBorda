@@ -1,4 +1,5 @@
 export * from "./Icons"
+export { default as InlineField } from "./InlineField"
 export * from "./LoadingScreen"
 export * from "./Navbar"
 export { default as Split } from "./Split"

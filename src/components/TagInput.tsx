@@ -2,6 +2,7 @@
 
 import { FormEvent, useId } from "react"
 import { CloseIcon, PlusIcon } from "./Icons"
+import InlineField from "./InlineField"
 
 type TagInputProps = {
   label: string
@@ -38,17 +39,16 @@ export default function TagInput({
   return (
     <div className="tag-input">
       <form onSubmit={addValue}>
-        <label htmlFor={id} className="visually-hidden">
-          {label}
-        </label>
-        <input
-          id={id}
-          className="field"
-          placeholder={placeholder}
-          autoComplete="off"
-          required
-          onInput={(e) => e.currentTarget.setCustomValidity("")}
-        />
+        <InlineField htmlFor={id} label={label}>
+          <input
+            id={id}
+            className="field"
+            placeholder={placeholder}
+            autoComplete="off"
+            required
+            onInput={(e) => e.currentTarget.setCustomValidity("")}
+          />
+        </InlineField>
         <button type="submit" className="button icon" aria-label={label}>
           <PlusIcon />
         </button>

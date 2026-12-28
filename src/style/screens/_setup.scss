@@ -118,7 +118,8 @@
   gap: 16px;
   padding: 32px;
   border-radius: 16px;
-  background: $panel;
+  --surface: #{$panel};
+  background: var(--surface);
   box-shadow: 0 0 0 1px $line;
 
   header {
@@ -150,7 +151,7 @@
   @include phone {
     padding: 0;
     border-radius: 0;
-    background: none;
+    --surface: #{$ground};
     box-shadow: none;
 
     h2 {

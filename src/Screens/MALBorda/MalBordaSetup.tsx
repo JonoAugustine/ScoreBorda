@@ -1,6 +1,11 @@
 "use client"
 
-import { ChevronIcon, ErrorScreen, LoadingScreen } from "@/components"
+import {
+  ChevronIcon,
+  ErrorScreen,
+  InlineField,
+  LoadingScreen,
+} from "@/components"
 import { AnimeWatchStatus, AnimeWatchStatusType } from "@/mal"
 import { AnimeListCacheCtx } from "@/state/malborda"
 import Image from "next/image"
@@ -22,24 +27,21 @@ type FilterProps = {
 
 function Filter({ id, label, options, onChange }: FilterProps) {
   return (
-    <label htmlFor={id} className="filter">
-      {label}
-      <span className="filter-select">
-        <select
-          id={id}
-          className="field"
-          onChange={(e) => onChange(e.target.value)}
-        >
-          <option value={ANY}>Any</option>
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-        <ChevronIcon size={16} />
-      </span>
-    </label>
+    <InlineField htmlFor={id} label={label}>
+      <select
+        id={id}
+        className="field"
+        onChange={(e) => onChange(e.target.value)}
+      >
+        <option value={ANY}>Any</option>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <ChevronIcon size={16} />
+    </InlineField>
   )
 }
 

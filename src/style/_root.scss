@@ -9,6 +9,7 @@
 }
 
 html {
+  --surface: #{$ground}; // what a field sits on
   color-scheme: dark;
   background: $ground;
 }
