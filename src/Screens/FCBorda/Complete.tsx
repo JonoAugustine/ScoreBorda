@@ -34,7 +34,7 @@ export default function Complete({ borda, dispatch }: CompleteProps) {
             </tr>
           </thead>
           <tbody>
-            {borda.candidates
+            {[...borda.candidates]
               .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
               .map((c) => (
                 <tr key={c.name}>
@@ -55,11 +55,16 @@ export default function Complete({ borda, dispatch }: CompleteProps) {
         </button>
         <button
           className="invert"
-          onClick={() => dispatch({ type: "STAGE_FIRST_WITH_RESET" })}
+          onClick={() => dispatch({ type: "STAGE_FIRST_WITHOUT_RESET" })}
         >
           Start Over With the Same Settings
         </button>
-        <button className="accent">Start Over With New Settings</button>
+        <button
+          className="accent"
+          onClick={() => dispatch({ type: "STAGE_FIRST_WITH_RESET" })}
+        >
+          Start Over With New Settings
+        </button>
       </div>
     </div>
   )

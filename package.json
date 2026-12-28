@@ -9,8 +9,9 @@
     "start": "next start",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
-    "style/fix": "prettier --config .prettierrc.yaml --write src *.ts",
-    "style/check": "prettier --config .prettierrc.yaml --check src *.ts"
+    "test": "vitest run",
+    "style/fix": "prettier --config .prettierrc.yaml --write src tests *.ts",
+    "style/check": "prettier --config .prettierrc.yaml --check src tests *.ts"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
@@ -28,6 +29,7 @@
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/git": "^11.0.1",
     "@semantic-release/github": "^12.0.9",
+    "@testing-library/react": "^16.3.3",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.2.0",
     "@types/react": "^19.2.18",
@@ -36,9 +38,11 @@
     "eslint": "^10.8.1",
     "eslint-config-next": "16.3.1",
     "eslint-config-prettier": "^10.1.8",
+    "jsdom": "^31.3.0",
     "prettier": "^3.9.6",
     "sass": "^1.102.0",
     "semantic-release": "^25.0.9",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

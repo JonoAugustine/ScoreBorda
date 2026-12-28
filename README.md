@@ -48,6 +48,7 @@ JWT_SECRET="<random string>"
 ```bash
 pnpm install
 pnpm dev
+pnpm test # borda unit and flow tests
 ```
 
 ## Roadmap
