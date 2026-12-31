@@ -25,16 +25,20 @@
   flex-direction: column;
   gap: 8px;
 
-  h1 {
-    @include serif(48px);
-    overflow-wrap: anywhere;
+  .inline-field {
+    max-width: 560px;
+    margin-top: 8px; // room for the label on the top border
+  }
+
+  .field {
+    min-height: 64px;
+    @include serif(36px);
   }
 
   @include phone {
-    gap: 4px;
-
-    h1 {
-      font-size: 36px;
+    .field {
+      min-height: 56px;
+      font-size: 30px;
     }
   }
 }

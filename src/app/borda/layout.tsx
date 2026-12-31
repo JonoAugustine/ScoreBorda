@@ -1,6 +1,7 @@
 "use client"
 
-import { BordaProvider } from "@/state"
+import { LoadingScreen } from "@/components"
+import { BordaProvider, useIsHydrated } from "@/state"
 import {
   FCBorda,
   FCBordaAction,
@@ -8,31 +9,41 @@ import {
   FCBordaDispatchCtx,
   fcBordaReducer,
   FCBordaStage,
+  loadCurrentBorda,
+  newBorda,
+  storeCurrentBorda,
   testFcBorda,
 } from "@/state/fcborda"
-import { nanoid } from "nanoid"
-import { useState } from "react"
+import { PropsWithChildren, useContext, useEffect, useState } from "react"
 
-export default function FCBordaLayout(props: any) {
-  const [borda] = useState<FCBorda | undefined>(
-    process.env.NODE_ENV === "development" ? testFcBorda(4) : undefined
-  )
+/** Stores the borda after every change, so a reload picks up where it was. */
+function Autosave() {
+  const borda = useContext(FCBordaCtx)
+  useEffect(() => void storeCurrentBorda(borda), [borda])
+  return null
+}
+
+const firstBorda = () =>
+  process.env.NODE_ENV === "development" ? testFcBorda(4) : newBorda()
+
+function ResumedBorda({ children }: PropsWithChildren) {
+  const [borda] = useState(() => loadCurrentBorda() ?? firstBorda())
 
   return (
     <BordaProvider<FCBorda, FCBordaStage, FCBordaAction>
-      borda={borda}
-      default={{
-        _id: nanoid(),
-        name: "New Borda",
-        features: [],
-        candidates: [],
-        stage: FCBordaStage.SETUP,
-      }}
+      default={borda}
       bordaContext={FCBordaCtx}
       dispatchContext={FCBordaDispatchCtx}
       reducer={fcBordaReducer}
     >
-      {props.children}
+      <Autosave />
+      {children}
     </BordaProvider>
   )
+}
+
+export default function FCBordaLayout({ children }: PropsWithChildren) {
+  // The server cannot see what this browser has stored.
+  if (!useIsHydrated()) return <LoadingScreen title="Loading your borda" />
+  return <ResumedBorda>{children}</ResumedBorda>
 }

@@ -1,6 +1,7 @@
 import { nanoid } from "nanoid"
 import { BaseBorda } from "../types"
 import { Candidate, Feature } from "./FCBEntities"
+import { Round } from "./Round"
 
 export const enum FCBordaStage {
   SETUP = 0,
@@ -12,6 +13,21 @@ export const enum FCBordaStage {
 export type FCBorda = BaseBorda<FCBordaStage> & {
   features: Feature[]
   candidates: Candidate[]
+  /** Progress through the current stage. Unset until its first choice. */
+  round?: Round
+}
+
+export const DEFAULT_NAME = "New Borda"
+
+export function newBorda(): FCBorda {
+  return {
+    _id: nanoid(),
+    date: new Date(),
+    name: DEFAULT_NAME,
+    stage: FCBordaStage.SETUP,
+    features: [],
+    candidates: [],
+  }
 }
 
 export function testFcBorda(

@@ -30,6 +30,7 @@ export default function candidateReducer(
     case "CANDIDATE_SCORE_CLEAR_ALL":
       return {
         ...borda,
+        round: undefined,
         candidates: borda.candidates.map((candidate) => ({
           ...candidate,
           score: 0,

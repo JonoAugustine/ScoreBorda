@@ -2,10 +2,13 @@
 
 import { useState } from "react"
 import {
+  currentPair,
   FCBordaAction,
   Feature,
   FeatureAction,
   nextPair,
+  Round,
+  RoundAction,
   StageAction,
   startRound,
 } from "../../state/fcborda"
@@ -13,23 +16,34 @@ import Choosing from "./Choosing"
 
 type FeatureCalibrationProps = {
   features: Feature[]
-  dispatch: React.Dispatch<FCBordaAction<FeatureAction | StageAction>>
+  /** Where to pick up from, if some pairs are already answered. */
+  savedRound?: Round
+  dispatch: React.Dispatch<
+    FCBordaAction<FeatureAction | RoundAction | StageAction>
+  >
 }
 
 export default function Calibration({
   features,
+  savedRound,
   dispatch,
 }: FeatureCalibrationProps) {
-  const [round, setRound] = useState(() => startRound(features))
-  const { iterable, pair, layout, number, total } = round
+  const [round, setRound] = useState(() => savedRound ?? startRound(features))
+  const { pair, total, isLast } = currentPair(round)
+  const { number, layout } = round
 
   const pick = (index: 0 | 1) => {
     dispatch({
       type: "FEATURE_WEIGHT_UP",
-      payload: { name: pair[index].name, value: 1 },
+      payload: { name: pair[index], value: 1 },
     })
-    if (iterable.hasNext) setRound(nextPair(iterable))
-    else dispatch({ type: "STAGE_NEXT" })
+    if (isLast) {
+      dispatch({ type: "STAGE_NEXT" })
+      return
+    }
+    const next = nextPair(round)
+    setRound(next)
+    dispatch({ type: "ROUND_SET", payload: next })
   }
 
   const restart = () => {
@@ -48,7 +62,7 @@ export default function Calibration({
       // Calibration fills the first half of the bar and scoring the second.
       progress={number / total / 2}
       question="Which matters more to you?"
-      names={[pair[0].name, pair[1].name]}
+      names={pair}
       layout={layout}
       onPick={pick}
       onRestart={restart}

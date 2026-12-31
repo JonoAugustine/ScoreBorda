@@ -30,6 +30,7 @@ export default function featureReducer(
     case "FEATURE_WEIGHT_CLEAR_ALL":
       return {
         ...borda,
+        round: undefined,
         features: borda.features.map((feature) => ({
           ...feature,
           weight: 0,
