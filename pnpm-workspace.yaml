@@ -3,3 +3,5 @@ overrides:
   # micromatch already allows ^2.3.1, but the lockfile pinned the pre-patch 2.3.1.
   # 2.3.2 fixes the extglob ReDoS (GHSA-c2c7-rcm5-vvqj, GHSA-3v7f-55p6-f55p).
   picomatch@2: ^2.3.2
+  # Same story: sass allows it, the lockfile pinned 1.2.1 (GHSA-68fv-2mgg-jv7q).
+  source-map-js@1: ^1.2.2

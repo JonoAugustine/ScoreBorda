@@ -4,9 +4,12 @@ import { useState } from "react"
 import {
   Candidate,
   CandidateAction,
+  currentPair,
   FCBordaAction,
   Feature,
   nextPair,
+  Round,
+  RoundAction,
   StageAction,
   startRound,
   voteValue,
@@ -16,7 +19,11 @@ import Choosing from "./Choosing"
 type ScoringProps = {
   candidates: Candidate[]
   features: Feature[]
-  dispatch: React.Dispatch<FCBordaAction<CandidateAction | StageAction>>
+  /** Where to pick up from, if some pairs are already answered. */
+  savedRound?: Round
+  dispatch: React.Dispatch<
+    FCBordaAction<CandidateAction | RoundAction | StageAction>
+  >
 }
 
 // TODO option to have features in random order.
@@ -24,34 +31,35 @@ type ScoringProps = {
 export default function Scoring({
   candidates,
   features,
+  savedRound,
   dispatch,
 }: ScoringProps) {
-  const [featureIndex, setFeatureIndex] = useState(0)
-  const [round, setRound] = useState(() => startRound(candidates))
-  const { iterable, pair, layout, number, total } = round
+  const [round, setRound] = useState(() => savedRound ?? startRound(candidates))
+  const { pair, total, isLast } = currentPair(round)
+  const { featureIndex, number, layout } = round
 
   const pick = (index: 0 | 1) => {
     dispatch({
       type: "CANDIDATE_FEATURE_SCORE_UP",
       payload: {
-        name: pair[index].name,
+        name: pair[index],
         value: voteValue(features[featureIndex], features),
       },
     })
-    if (iterable.hasNext) {
-      setRound(nextPair(iterable))
-    } else if (featureIndex < features.length - 1) {
-      // every pair is scored for this feature, so start on the next one
-      setFeatureIndex(featureIndex + 1)
-      setRound(startRound(candidates))
-    } else {
+    if (isLast && featureIndex === features.length - 1) {
       dispatch({ type: "STAGE_NEXT" })
+      return
     }
+    // once every pair is scored for this feature, start on the next one
+    const next = isLast
+      ? startRound(candidates, featureIndex + 1)
+      : nextPair(round)
+    setRound(next)
+    dispatch({ type: "ROUND_SET", payload: next })
   }
 
   const restart = () => {
     dispatch({ type: "CANDIDATE_SCORE_CLEAR_ALL" })
-    setFeatureIndex(0)
     setRound(startRound(candidates))
   }
 
@@ -74,7 +82,7 @@ export default function Scoring({
           <span className="highlight">{features[featureIndex].name}</span>?
         </>
       }
-      names={[pair[0].name, pair[1].name]}
+      names={pair}
       layout={layout}
       onPick={pick}
       onRestart={restart}

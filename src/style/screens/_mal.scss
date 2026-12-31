@@ -93,38 +93,6 @@
   align-items: flex-end;
   gap: 12px;
 
-  @include phone {
-    gap: 8px;
-  }
-}
-
-.mal-count {
-  // Holds its width so the filters stay put as the count changes.
-  min-width: 72px;
-  padding-bottom: 12px;
-  color: $text-muted;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-
-.filter {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  color: $text-muted;
-  font-size: 13px;
-
-  @include phone {
-    flex: 1;
-    min-width: 0;
-  }
-}
-
-.filter-select {
-  position: relative;
-  display: flex;
-  align-items: center;
-
   select {
     min-width: 160px;
     padding-right: 36px;
@@ -139,9 +107,23 @@
 
   svg {
     position: absolute;
+    top: 14px;
     right: 12px;
     pointer-events: none;
   }
+
+  @include phone {
+    gap: 8px;
+  }
+}
+
+.mal-count {
+  // Holds its width so the filters stay put as the count changes.
+  min-width: 72px;
+  padding-bottom: 12px;
+  color: $text-muted;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .anime-grid {

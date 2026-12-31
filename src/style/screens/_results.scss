@@ -57,6 +57,16 @@
   gap: 8px;
   margin-top: 32px;
 
+  p {
+    flex-basis: 100%;
+    color: $text-muted;
+    font-size: 13px;
+
+    &:empty {
+      display: none;
+    }
+  }
+
   @include phone {
     margin-top: 0;
 
