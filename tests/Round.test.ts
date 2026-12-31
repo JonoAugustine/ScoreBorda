@@ -1,14 +1,21 @@
-import { nextPair, Round, startRound } from "@/state/fcborda"
+import { currentPair, nextPair, startRound } from "@/state/fcborda"
 import { describe, expect, it } from "vitest"
 import { allPairs, pairKey } from "./helpers/borda"
 import { seedRandom } from "./helpers/random"
 
 const ITEMS = ["A", "B", "C", "D"]
 
-function play(items: string[]): Round<string>[] {
-  const rounds = [startRound(items)]
-  while (rounds[0].iterable.hasNext) rounds.push(nextPair(rounds[0].iterable))
-  return rounds
+const start = (items: string[]) => startRound(items.map((name) => ({ name })))
+
+function play(items: string[]) {
+  const shown = []
+  let round = start(items)
+  while (true) {
+    const { pair, total, isLast } = currentPair(round)
+    shown.push({ pair, total, number: round.number, layout: round.layout })
+    if (isLast) return shown
+    round = nextPair(round)
+  }
 }
 
 describe("rounds", () => {
@@ -48,7 +55,7 @@ describe("rounds", () => {
   it("moves a repeated item between slots within one round", () => {
     // Without a flip per pair, the first item would hold one slot throughout.
     seedRandom(2)
-    const [held] = startRound(ITEMS).pair
+    const [held] = currentPair(start(ITEMS)).pair
     const slots = new Set<number>()
     for (let i = 0; i < 20; i++) {
       for (const { pair } of play(ITEMS)) {

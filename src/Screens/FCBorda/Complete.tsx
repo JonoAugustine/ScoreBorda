@@ -1,11 +1,14 @@
 "use client"
 
+import Link from "next/link"
 import { CSSProperties, useState } from "react"
 import {
   choiceCount,
   FCBorda,
   FCBordaAction,
+  loadResults,
   rankResults,
+  saveResults,
   StageAction,
 } from "../../state/fcborda"
 
@@ -16,6 +19,9 @@ type CompleteProps = {
 
 export default function Complete({ borda, dispatch }: CompleteProps) {
   const [showNumbers, setShowNumbers] = useState(false)
+  const [saving, setSaving] = useState<"idle" | "saved" | "failed">(() =>
+    loadResults().some((b) => b._id === borda._id) ? "saved" : "idle"
+  )
   const results = rankResults(borda.candidates)
   const isTied = results.filter((r) => r.rank === 1).length > 1
 
@@ -91,15 +97,23 @@ export default function Complete({ borda, dispatch }: CompleteProps) {
             settings
           </span>
         </button>
-        {/* TODO borda save */}
         <button
           type="button"
           className="button"
-          disabled
-          title="Saving isn't available yet"
+          onClick={() => setSaving(saveResults(borda) ? "saved" : "failed")}
         >
-          Save results
+          {saving === "saved" ? "Saved" : "Save results"}
         </button>
+        <p role="status">
+          {saving === "saved" && (
+            <>
+              Saved in this browser.{" "}
+              <Link href="/borda/saved">See saved results</Link>
+            </>
+          )}
+          {saving === "failed" &&
+            "This browser didn't let ScoreBorda save. Its storage may be full or turned off."}
+        </p>
       </div>
     </main>
   )

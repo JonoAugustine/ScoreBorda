@@ -1,8 +1,15 @@
 "use client"
 
 import { ReactNode, useState } from "react"
-import { TagInput } from "../../components"
-import { Candidate, FCBordaAction, Feature } from "../../state/fcborda"
+import Link from "next/link"
+import { InlineField, TagInput } from "../../components"
+import {
+  Candidate,
+  DEFAULT_NAME,
+  FCBordaAction,
+  Feature,
+  loadResults,
+} from "../../state/fcborda"
 
 type View = "features" | "candidates"
 
@@ -60,13 +67,35 @@ export default function EntitySetup({
 }: EntitySetupProps) {
   // Phones show one list at a time. Wider screens show both.
   const [view, setView] = useState<View>("features")
+  const [hasResults] = useState(() => loadResults().length > 0)
+  const setName = (name: string) =>
+    dispatch({ type: "NAME_SET", payload: name })
   const isReady = features.length >= 2 && candidates.length >= 2
 
   return (
     <main className="setup">
       <header className="setup-title">
-        <p className="eyebrow">Step 1 of 4 · Setup</p>
-        <h1>{name}</h1>
+        <p className="eyebrow">
+          Step 1 of 4 · Setup
+          {hasResults && (
+            <>
+              {" "}
+              · <Link href="/borda/saved">Saved results</Link>
+            </>
+          )}
+        </p>
+        <h1 className="visually-hidden">Set up your borda</h1>
+        <InlineField htmlFor="borda-name" label="Borda name">
+          <input
+            id="borda-name"
+            className="field"
+            value={name}
+            maxLength={60}
+            autoComplete="off"
+            onChange={(e) => setName(e.target.value)}
+            onBlur={() => setName(name.trim() || DEFAULT_NAME)}
+          />
+        </InlineField>
       </header>
       <div className="setup-tabs">
         <button

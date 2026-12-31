@@ -26,12 +26,19 @@ function ScreenController(
 
   switch (borda.stage) {
     case FCBordaStage.CALIBRATION:
-      return <Calibration features={borda.features} dispatch={dispatch} />
+      return (
+        <Calibration
+          features={borda.features}
+          savedRound={borda.round}
+          dispatch={dispatch}
+        />
+      )
     case FCBordaStage.SCORING:
       return (
         <Scoring
           features={borda.features}
           candidates={borda.candidates}
+          savedRound={borda.round}
           dispatch={dispatch}
         />
       )

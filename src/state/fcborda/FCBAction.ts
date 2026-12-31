@@ -16,7 +16,12 @@ export type StageAction =
   | "STAGE_FIRST_WITH_RESET"
   | "STAGE_FIRST_WITHOUT_RESET"
 
-export type FCBordaActionType = FeatureAction | CandidateAction | StageAction
+export type RoundAction = "ROUND_SET"
+
+export type NameAction = "NAME_SET"
+
+export type FCBordaActionType =
+  FeatureAction | CandidateAction | StageAction | RoundAction | NameAction
 
 export type FCBordaAction<
   T extends FCBordaActionType = FCBordaActionType,
